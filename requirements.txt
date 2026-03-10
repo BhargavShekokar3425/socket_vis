@@ -1,0 +1,9 @@
+# Socket Programming Visualization Framework
+# ──────────────────────────────────────────────
+# All dependencies are from the Python standard library.
+# This file is intentionally empty of pip packages.
+#
+# If tkinter is not installed (some minimal Linux distros):
+#   sudo apt-get install python3-tk     # Debian/Ubuntu
+#   sudo dnf install python3-tkinter    # Fedora
+#   sudo pacman -S tk                   # Arch Linux
