@@ -58,7 +58,7 @@ This project answers **4 questions** from the Computer Networks Socket Programmi
 <tr>
 <td width="60" align="center">📊</td>
 <td><b>Q4 — Real-Time Visualization</b></td>
-<td>A Tkinter GUI dashboard that runs any of the 3 servers and visualizes network topology, socket events, timelines, and code execution in real time.</td>
+<td>A minimalist Tkinter GUI that runs any of the 3 servers with live network topology, animated packet flow, architecture flow diagrams with active-step highlighting, and a scrolling event log.</td>
 </tr>
 </table>
 
@@ -597,76 +597,45 @@ Hi from select!
 python3 main.py
 ```
 
-✅ **Expected outcome:** A dark-themed Tkinter GUI window opens with a control panel at the top (server type dropdown, host/port fields, and control buttons) and 9 tabbed panels below.
+✅ **Expected outcome:** A dark-themed Tkinter GUI window opens with:
+- **Control bar** at the top (server type radio buttons, port/clients fields, Start Demo / Stop buttons)
+- **Network Topology** canvas (upper-left) — server node at centre
+- **Architecture Flow** panel (lower-left) — server + client flowcharts
+- **Event Log** (right) — scrolling colour-coded log
 
-**Step 2 — Select a server type and start it:**
-
-- Choose **poll** from the server type dropdown (or `select` / `threaded`)
-- Set port to `5000`
-- Click **▶ Start Server**
+**Step 2 — Click ▶ Start Demo:**
 
 ✅ **Expected outcome:**
-- The Activity Log tab shows: `🟢 SERVER_START — Server started on 0.0.0.0:5000`
-- The Network Topology tab shows a blue **SERVER** node at the center with `port: 5000` label
-- The Statistics panel updates: `Connections: 0, Messages: 0`
+- The server starts on the chosen port
+- Demo clients auto-connect (no extra terminals needed)
+- The Event Log shows: `● Server started [poll] 0.0.0.0:5000`
+- The topology shows a **SERVER** node at centre
 
-**Step 3 — Connect a client from another terminal:**
-
-```bash
-python3 clients/client_cli.py --host 127.0.0.1 --port 5000
-```
+**Step 3 — Watch clients connect:**
 
 ✅ **Expected outcome (GUI):**
-- A green **client node** appears on the Network Topology canvas, connected to the server by a line
-- Activity Log adds: `🟢 CONNECT — 127.0.0.1:XXXXX`
-- Socket Table tab adds a new row with FD, IP, and `CONNECTED` status
-- Event Timeline records the connection with a timestamp
-- Statistics updates: `Connections: 1`
+- Green **client nodes** appear around the server, connected by dashed lines
+- Event Log adds green `+ Client connected` entries
+- The **Architecture Flow** panel highlights the **accept()** box on the server side and **socket()** → **connect()** on the client side
 
-**Step 4 — Send a message from the client terminal:**
-
-```
-Hello from the tutorial!
-```
+**Step 4 — Watch messages flow:**
 
 ✅ **Expected outcome (GUI):**
-- An **animated packet** flows along the connection line on the Network Topology (smooth ease-in-out animation)
-- Activity Log adds: `🔵 MESSAGE — 127.0.0.1:XXXXX: Hello from the tutorial!`
-- Statistics updates: `Messages: 1`
-- The Code Tracker tab highlights the active code path (`recv()` → `broadcast()`)
+- **Animated packet dots** travel slowly (1.2 s each) along the connection lines — blue for incoming, orange for broadcast
+- Event Log adds blue `< [addr] message` and orange `> broadcast` entries
+- Architecture Flow highlights **recv()** and **broadcast()** steps in real time
+- For threaded servers, the **Lock()** step also highlights during broadcasts
 
-**Step 5 — Inspect a packet:**
-
-- Click on the **Packet Inspector** tab (Tab 8)
-- Click on any event in the packet list
-
-✅ **Expected outcome:** The bottom pane shows:
-- Event type and timestamp
-- Raw **hex dump** (e.g., `48 65 6C 6C 6F ...`)
-- **ASCII representation** (e.g., `Hello from the tutorial!`)
-- Byte count and metadata
-
-**Step 6 — View the traffic graph:**
-
-- Click on the **Traffic Graph** tab (Tab 9)
-
-✅ **Expected outcome:** A real-time canvas graph plotting:
-- **Green line** — connections over time
-- **Blue line** — messages over time
-
-**Step 7 — Disconnect the client** (type `quit` in the client terminal):
+**Step 5 — Watch disconnections:**
 
 ✅ **Expected outcome (GUI):**
-- The client node turns **red** briefly, then disappears from the topology
-- Activity Log adds: `🔴 DISCONNECT — 127.0.0.1:XXXXX`
-- Socket Table removes the row
-- Statistics updates: `Connections: 0`
+- Client nodes disappear from topology
+- Event Log adds red `x Disconnected` entries
+- Architecture Flow highlights **close()** on both server and client sides
 
-**Step 8 — Stop the server:**
+**Step 6 — Click ■ Stop to end the demo:**
 
-- Click **■ Stop Server** in the GUI
-
-✅ **Expected outcome:** The server shuts down gracefully, all panels reset, and the Activity Log shows: `🔴 SERVER_STOP`
+✅ **Expected outcome:** The server shuts down, all clients disconnect, and the status bar shows `Stopped`
 
 ### 🎬 Quick Demo (One-Click)
 
@@ -678,75 +647,66 @@ python3 main.py --demo
 
 ✅ **Expected outcome:** The GUI launches, automatically starts a poll() server, and spawns simulated virtual clients that connect, send messages, and disconnect — giving you a complete live demonstration without needing any extra terminal windows.
 
-You can also click the **🎬 Demo** button inside the GUI to toggle demo mode on/off.
-
-### 💾 Export Events
-
-Click the **💾 Export** button at any time to save all captured events to a JSON file.
-
-✅ **Expected outcome:** A file named `socket_events_YYYYMMDD_HHMMSS.json` is created in the project directory containing all recorded events with timestamps, types, and data.
-
-### 🎛️ Dashboard Panels (9 Tabs)
+### 🎛️ Dashboard Layout
 
 ```
-┌───────────────────────────────────────────────────────────────┐
-│  🌐 Network Topology     │   📜 Socket Activity Log           │
-│  ┌───┐  ═══▶ ┌───┐       │   🟢 accept()  127.0.0.1:43210     │
-│  │ C1├───────┤SRV├────┐   │   🔵 recv()    127.0.0.1:43210     │
-│  └───┘  ◄═══ └─┬─┘ ┌─┴┐  │   🟠 send()    → broadcast         │
-│     animated    │   │C3│  │   🔴 close()   127.0.0.1:43211     │
-│     packets  ┌──┴─┐ └──┘  │   🟡 thread    Thread-2 started    │
-│              │ C2 │       │   🩵 poll()    2 events ready      │
-│              └────┘       │                                    │
-├──────────────────────────┼────────────────────────────────────┤
-│  📊 Active Socket Table  │   ⏱️ Event Timeline                │
-│  FD │ IP          │ Stat │   t0.000  server started           │
-│   3 │ 0.0.0.0     │ LIST │   t1.234  client connected         │
-│   4 │ 192.168.1.10│ CONN │   t2.567  client connected         │
-│   5 │ 192.168.1.11│ CONN │   t3.891  message sent             │
-├──────────────────────────┼────────────────────────────────────┤
-│  💻 Code Execution       │   📈 Statistics                    │
-│  ► poller.poll()         │   Connections: 3                   │
-│    for fd, mask in evts: │   Messages:    12                  │
-│  ► if fd == server_fd:   │   Bytes:       1,024               │
-│      accept()            │   Errors:      0                   │
-│  ► elif mask & POLLIN:   │   Uptime:      00:05:32            │
-│      recv(4096)          │                                    │
-├──────────────────────────┼────────────────────────────────────┤
-│  🔬 Packet Inspector     │   📉 Traffic Graph                 │
-│  #1 │ CONNECT │ 64 B     │   ┌─────────────────────────┐      │
-│  #2 │ MESSAGE │ 128 B    │   │  ▁▃▅▇█▇▅▃▁             │      │
-│  Hex: 48 65 6C 6C 6F     │   │  Messages / Connections  │      │
-│  ASCII: Hello             │   └─────────────────────────┘      │
-│  Architecture Comparison  │                                    │
-│  Test Runner              │                                    │
-└──────────────────────────┴────────────────────────────────────┘
+┌─ control bar ──────────────────────────────────────────────────┐
+│  Server: (●) poll()  ( ) select()  ( ) Threaded               │
+│  Port: [5000]   Clients: [3]    [▶ Start Demo]  [■ Stop]      │
+├───────────────────────────────────┬────────────────────────────┤
+│   🌐 Network Topology            │   📜 Event Log             │
+│   ┌───┐  ●══▶ ┌───┐              │   [12:00:01] ● Server...   │
+│   │ C1├───────┤SRV├────┐         │   [12:00:02] + Client...   │
+│   └───┘  ◄══● └─┬─┘ ┌─┴┐        │   [12:00:04] < [addr]...   │
+│    animated      │   │C3│        │   [12:00:04] > broadcast.. │
+│    packets    ┌──┴─┐ └──┘        │   [12:00:08] x Disconn...  │
+│               │ C2 │             │                            │
+│               └────┘             │                            │
+├───────────────────────────────────┤                            │
+│   🔧 Architecture Flow           │                            │
+│   (active step highlighted)      │                            │
+│                                  │                            │
+│   Server (poll)  │  Client       │                            │
+│   ┌──────────┐   │  ┌─────────┐  │                            │
+│   │ poll()   │   │  │ socket()│  │                            │
+│   ├──────────┤   │  ├─────────┤  │                            │
+│   │ Scan fds │   │  │connect()│  │                            │
+│   ├──────────┤   │  ├─────────┤  │                            │
+│   │ accept() │◀──│──│         │  │                            │
+│   ├──────────┤   │  │  send() │  │                            │
+│   │ recv()   │──▶│  ├─────────┤  │                            │
+│   ├──────────┤   │  │ wait... │  │                            │
+│   │broadcast()   │  ├─────────┤  │                            │
+│   ├──────────┤   │  │ close() │  │                            │
+│   │ close()  │   │  └─────────┘  │                            │
+│   └──────────┘   │               │                            │
+│       ↑ loop     │               │                            │
+├───────────────────────────────────┴────────────────────────────┤
+│  status bar: Running: poll() on 0.0.0.0:5000 | 1.2 s/packet   │
+└───────────────────────────────────────────────────────────────┘
 ```
 
 ### 🎮 Controls
 
-| Button | Action |
-|--------|--------|
-| ▶ **Start Server** | Launch your chosen server type (poll/select/thread) |
-| ■ **Stop Server** | Gracefully stop the running server |
-| ⏸ **Pause** | Freeze the visualization for inspection |
-| ▶ **Resume** | Continue live updates |
-| ⏭ **Step** | Advance one event at a time (when paused) |
-| 🗑 **Clear** | Reset all panels |
-| 🎬 **Demo** | Toggle demo mode — auto-starts server & simulated clients |
-| 💾 **Export** | Export all captured events to a JSON file |
+| Control | Action |
+|---------|--------|
+| **Server radio buttons** | Choose poll() / select() / Threaded |
+| **Port** | Set server port (default: 5000) |
+| **Clients** | Number of demo clients to spawn (default: 3) |
+| ▶ **Start Demo** | Launch server + auto-spawn demo clients |
+| ■ **Stop** | Stop server and disconnect all clients |
 
-### ✨ New Features
+### ✨ Features
 
 | Feature | Description |
 |---------|-------------|
-| 🎬 **Demo Mode** | One-click demo that launches a server and spawns simulated clients that auto-send messages |
-| 🎞️ **Animated Topology** | Smooth ease-in-out packet animations on the network topology canvas |
-| 🔬 **Packet Inspector** | Select any event to see raw hex dump, ASCII representation, and metadata |
-| 📉 **Traffic Graph** | Real-time graph plotting connections and messages over time |
-| 💾 **Event Export** | Save all captured socket events to a timestamped JSON file |
-| 🛑 **Graceful Shutdown** | Servers respond to stop signals cleanly, closing all client sockets |
-| 🚀 **CLI Entry Point** | `main.py` with `--demo`, `--server`, `--host`, `--port` flags |
+| 🌐 **Live Topology** | Server + client nodes on canvas with dashed connection lines |
+| 🎞️ **Slow Animations** | 1.2 s ease-in-out packet dots (blue=recv, orange=broadcast) |
+| 🔧 **Architecture Flow** | Flowchart for server + client — active step glows in real time |
+| 📜 **Event Log** | Colour-coded scrolling log (green=connect, blue=message, orange=broadcast, red=disconnect) |
+| 🎬 **Demo Mode** | One-click: auto-spawns clients that send random messages |
+| 🛑 **Graceful Shutdown** | Servers close all client sockets on stop |
+| 🚀 **CLI Flags** | `main.py --demo`, `--server poll`, `--port 6000` |
 
 ### 🎨 Color Legend
 
@@ -786,13 +746,11 @@ python3 main.py
 python3 main.py --demo
 ```
 
-- Select server type from dropdown
-- Click "Start Server" or use **Demo** for one-click experience
-- Connect clients from other terminals
-- Watch real-time topology with animated packet flow
-- Inspect packets with hex dump in the Packet Inspector tab
-- Monitor traffic trends in the Traffic Graph tab
-- Export events to JSON with the **Export** button
+- Pick server type (poll / select / threaded) via radio buttons
+- Click **Start Demo** — auto-spawns clients
+- Watch the **Network Topology** with slow animated packet flow
+- Watch the **Architecture Flow** panel — active steps highlighted in real time
+- Read the colour-coded **Event Log**
 
 ### 💬 3. GUI Chat Client
 
@@ -940,17 +898,10 @@ socket-visualizer/
 │
 ├── 📂 visualizer/
 │   ├── __init__.py
-│   ├── 📊 network_visualizer.py   ← Q4: Main GUI dashboard (9 tabs)
-│   ├── 📜 event_logger.py         ← Event recording & replay
-│   ├── 🔌 socket_monitor.py       ← Socket state tracker
-│   ├── 🌐 topology_renderer.py    ← Network graph renderer + animations
-│   └── 🎞️ animation_engine.py     ← Smooth packet animation engine
-│
-├── 📂 simulation/
-│   ├── __init__.py
-│   └── 🎬 client_simulator.py     ← Demo mode: automated virtual clients
+│   └── 📊 network_visualizer.py   ← Q4: Minimalist GUI (topology + arch flow + log)
 │
 ├── 📂 report/
+│   ├── 📄 report.tex              ← LaTeX report source
 │   └── 📄 report.pdf              ← Compiled PDF report
 │
 ├── 📂 diagrams/
@@ -990,7 +941,7 @@ The LaTeX report (`report/report.pdf`) covers:
 4. **Q1: poll() Implementation** — Flow diagram + code
 5. **Q2: Threading Implementation** — Architecture + code
 6. **Q3: select() Implementation** — Flow diagram + code
-7. **Visualization System** — GUI architecture, 9-tab dashboard, animation engine, packet inspector, traffic graph, demo mode
+7. **Visualization System** — Minimalist GUI, architecture flow diagrams, active-step highlighting, demo mode
 8. **Network Diagrams** — Topology, broadcast flow
 9. **Execution Flow** — Timeline, socket table examples
 10. **Results & Conclusion** — Performance comparison
